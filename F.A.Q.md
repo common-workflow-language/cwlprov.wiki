@@ -1,5 +1,19 @@
 # Frequently Asked Queries
 
+## Image information
+
+When using docker image you can retrieve the information used through the following query:
+
+```sql
+prefix wfprov:<http://purl.org/wf4ever/wfprov#>
+select ?process ?image where {
+    VALUES ?process { <urn:uuid:9aa6075f-ddc4-48b6-bf71-7932ee0ccdc9> }
+	?process a wfprov:ProcessRun .
+    ?process <http://www.w3.org/ns/prov#wasAssociatedWith> ?with .
+    ?with <https://w3id.org/cwl/prov#image> ?image .
+}
+```
+
 ## Runtime information
 
 For each step involved obtain the runtime information

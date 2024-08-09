@@ -14,6 +14,11 @@ select ?process ?image where {
 }
 ```
 
+| Row | ?process                                                | ?image                                                      |
+|-----|---------------------------------------------------------|-------------------------------------------------------------|
+| 1   | <urn:uuid:9aa6075f-ddc4-48b6-bf71-7932ee0ccdc9>         | quay.io/biocontainers/filtlong:0.2.1--hd03093a_1           
+
+
 ## Runtime information
 
 For each step involved obtain the runtime information

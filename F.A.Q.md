@@ -45,3 +45,10 @@ select ?process ?var ?value where {
     BIND(REPLACE(STR(?role), ".*/","") AS ?var)
 }
 ```
+
+| Row | ?process                                                | ?var            | ?value                                               |
+|-----|---------------------------------------------------------|-----------------|------------------------------------------------------|
+| 1   | <urn:uuid:9aa6075f-ddc4-48b6-bf71-7932ee0ccdc9>         | length_weight   | 1.0E1                                                |
+| 2   | <urn:uuid:9aa6075f-ddc4-48b6-bf71-7932ee0ccdc9>         | minimum_length  | 1000                                                 |
+| 3   | <urn:uuid:9aa6075f-ddc4-48b6-bf71-7932ee0ccdc9>         | keep_percent    | 9.0E1                                                |
+| 4   | <urn:uuid:9aa6075f-ddc4-48b6-bf71-7932ee0ccdc9>         | output_filename | BMOCK12_repeat_5_run_3_medaka_Nanopore_filtered      |

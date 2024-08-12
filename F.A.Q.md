@@ -113,3 +113,98 @@ select ?input ?output ?label where {
 | 5   | BMOCK12_repeat_5_run_3_medaka_SemiBin_3.fa        | BMOCK12_repeat_5_run_3_medaka_SemiBin_3.svg     | Run of workflow/packed.cwl#main/bakta_5 |
 | 6   | bakta_db_v5.1-light                               | BMOCK12_repeat_5_run_3_medaka_SemiBin_3.svg     | Run of workflow/packed.cwl#main/bakta_5 |
 ....
+
+## Network visualization
+
+To visualize all the input and outputs and through which workflows they go through the following snippet could be used.
+
+```python
+# Network reconstruction from the provenance graph
+
+from SPARQLWrapper import SPARQLWrapper, JSON
+import matplotlib.pyplot as plt
+import networkx as nx
+
+
+sparql = SPARQLWrapper("http://localhost:7200/repositories/bmock12")
+sparql.setQuery("""
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX nsprov: <http://www.w3.org/ns/prov#>
+PREFIX cwlprov: <https://w3id.org/cwl/prov#>
+PREFIX wf4ever: <http://purl.org/wf4ever/wf4ever#>
+PREFIX wfprov: <http://purl.org/wf4ever/wfprov#>
+select ?input ?output ?workflow ?workflow_label ?generation ?entity 
+where {
+    ?generated_file cwlprov:basename ?output .
+    ?generated_file nsprov:qualifiedGeneration ?generation .
+    ?generation a nsprov:Generation .
+    ?generation nsprov:activity ?workflow .
+    ?workflow rdfs:label ?workflow_label .
+    ?workflow nsprov:qualifiedUsage ?usage .
+    ?usage nsprov:entity ?entity .
+    ?entity a wfprov:Artifact .
+    ?entity cwlprov:basename ?input .
+}""")
+
+sparql.setReturnFormat(JSON)
+results = sparql.query().convert()
+
+G = nx.DiGraph()
+
+node_lookup = {}
+input_output_lookup = {}
+import re
+
+for result in results["results"]["bindings"]:
+    # Create a network graph
+    # G.add_node(result['workflow']['value'], description=result['label']['value'], color="red")
+    workflow_name = result['workflow_label']['value'].split("#main/")[-1]
+    workflow_name = re.sub("_[0-9]+", "", workflow_name)
+    G.add_node(workflow_name, description=workflow_name, color="red")
+    # G.add_node(result['entity']['value'], description=result['input']['value'], color="blue")
+    G.add_node(result['input']['value'], description=result['input']['value'], color_input="blue")
+    # G.add_node(result['generation']['value'], description=result['output']['value'], color="green")
+    G.add_node(result['output']['value'], description=result['output']['value'], color_output="green")
+    #### Set the edges
+    # G.add_edge(result['entity']['value'], result['workflow']['value'], name="input")
+    G.add_edge(result['input']['value'], workflow_name, name="input")
+    # G.add_edge(result['workflow']['value'], result['generation']['value'])
+    G.add_edge(workflow_name, result['output']['value'])
+    
+
+# For each node check the color_input and color_output
+for node in G.nodes:
+    if "color_input" in G.nodes[node] and "color_output" in G.nodes[node]:
+        G.nodes[node]["color"] = "yellow"
+    elif "color_input" in G.nodes[node]:
+        G.nodes[node]["color"] = "blue"
+    elif "color_output" in G.nodes[node]:
+        G.nodes[node]["color"] = "green"
+
+nx.write_gexf(G, "provenance.gexf")
+nx.graphml.write_graphml(G, "provenance.graphml")
+
+# Visualize the graph
+G = nx.read_gexf("provenance.gexf")
+G = G.to_undirected()
+# Split the nodes into each connected component
+for component in nx.connected_components(G):
+    # Plot the connected component
+    subgraph = G.subgraph(component)
+    # Get labels and colors
+    label_dict = nx.get_node_attributes(subgraph, "description")
+    color_list = nx.get_node_attributes(subgraph, "color").values()
+    plt.figure(figsize=(20, 20))
+    # Plot the graph
+    pos = nx.spring_layout(subgraph)
+    nx.draw(subgraph, pos, with_labels=True, node_size=100, font_size=5, font_weight="bold", font_color="black", edge_color="gray", linewidths=1, alpha=0.7, arrowsize=20, labels=label_dict, node_color=color_list, arrows=True)
+    plt.axis("off")
+    plt.show()
+
+# If you want to save the graph, disable the plt.show() and enable the plt.savefig()
+# plt.savefig("provenance.svg")
+```
+
+This gives a result like:
+
+![provenance](https://github.com/user-attachments/assets/f98f8ac1-5466-4b18-ac73-16387953fc42)

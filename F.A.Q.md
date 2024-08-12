@@ -77,3 +77,39 @@ select ?process ?var ?value where {
 | 2   | <urn:uuid:9aa6075f-ddc4-48b6-bf71-7932ee0ccdc9>         | minimum_length  | 1000                                                 |
 | 3   | <urn:uuid:9aa6075f-ddc4-48b6-bf71-7932ee0ccdc9>         | keep_percent    | 9.0E1                                                |
 | 4   | <urn:uuid:9aa6075f-ddc4-48b6-bf71-7932ee0ccdc9>         | output_filename | BMOCK12_repeat_5_run_3_medaka_Nanopore_filtered      |
+
+
+## Input & output files
+
+For a given step the following query retrieves the input / output content
+
+```sql
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX nsprov: <http://www.w3.org/ns/prov#>
+PREFIX cwlprov: <https://w3id.org/cwl/prov#>
+PREFIX wf4ever: <http://purl.org/wf4ever/wf4ever#>
+PREFIX wfprov: <http://purl.org/wf4ever/wfprov#>
+select ?input ?output ?label where {
+    VALUES ?workflow { <urn:uuid:1d964db6-d1be-4234-85e3-8c4289385786> }
+    ?generated_file a wf4ever:File .
+    ?generated_file cwlprov:basename ?output .
+    ?generated_file nsprov:qualifiedGeneration ?generation .
+    ?generation a nsprov:Generation .
+    ?generation nsprov:activity ?workflow .
+    ?workflow rdfs:label ?label .
+    ?workflow nsprov:qualifiedUsage ?usage .
+    ?usage nsprov:entity ?entity .
+    ?entity a wfprov:Artifact .
+    ?entity cwlprov:basename ?input .
+}
+```
+
+| Row | ?input                                            | ?output                                         | ?label                                  |
+|-----|---------------------------------------------------|-------------------------------------------------|-----------------------------------------|
+| 1   | BMOCK12_repeat_5_run_3_medaka_SemiBin_3.fa        | BMOCK12_repeat_5_run_3_medaka_SemiBin_3.ffn     | Run of workflow/packed.cwl#main/bakta_5 |
+| 2   | bakta_db_v5.1-light                               | BMOCK12_repeat_5_run_3_medaka_SemiBin_3.ffn     | Run of workflow/packed.cwl#main/bakta_5 |
+| 3   | BMOCK12_repeat_5_run_3_medaka_SemiBin_3.fa        | BMOCK12_repeat_5_run_3_medaka_SemiBin_3.txt     | Run of workflow/packed.cwl#main/bakta_5 |
+| 4   | bakta_db_v5.1-light                               | BMOCK12_repeat_5_run_3_medaka_SemiBin_3.txt     | Run of workflow/packed.cwl#main/bakta_5 |
+| 5   | BMOCK12_repeat_5_run_3_medaka_SemiBin_3.fa        | BMOCK12_repeat_5_run_3_medaka_SemiBin_3.svg     | Run of workflow/packed.cwl#main/bakta_5 |
+| 6   | bakta_db_v5.1-light                               | BMOCK12_repeat_5_run_3_medaka_SemiBin_3.svg     | Run of workflow/packed.cwl#main/bakta_5 |
+....

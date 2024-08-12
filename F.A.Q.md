@@ -5,12 +5,15 @@
 When using docker image you can retrieve the information used through the following query:
 
 ```sql
-prefix wfprov:<http://purl.org/wf4ever/wfprov#>
-select ?process ?image where {
+PREFIX wfprov:<http://purl.org/wf4ever/wfprov#>
+PREFIX nsprov:<http://www.w3.org/ns/prov#>
+PREFIX cwlprov:<https://w3id.org/cwl/prov#>
+SELECT ?process ?image 
+WHERE {
     VALUES ?process { <urn:uuid:9aa6075f-ddc4-48b6-bf71-7932ee0ccdc9> }
 	?process a wfprov:ProcessRun .
-    ?process <http://www.w3.org/ns/prov#wasAssociatedWith> ?with .
-    ?with <https://w3id.org/cwl/prov#image> ?image .
+    ?process nsprov:wasAssociatedWith ?with .
+    ?with cwlprov:image ?image .
 }
 ```
 
@@ -24,12 +27,14 @@ select ?process ?image where {
 For each step involved obtain the runtime information
 
 ```sql
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdfs:<http://www.w3.org/2000/01/rdf-schema#>
+PREFIX nsprov:<http://www.w3.org/ns/prov#>
+PREFIX wfprov:<http://purl.org/wf4ever/wfprov#>
 SELECT DISTINCT ?run ?label ?executionTime where {
-    ?run a <http://purl.org/wf4ever/wfprov#ProcessRun> .
+    ?run a wfprov:ProcessRun .
 	?run rdfs:label ?label .
-    ?run <http://www.w3.org/ns/prov#qualifiedStart>/<http://www.w3.org/ns/prov#atTime> ?start .
-    ?run <http://www.w3.org/ns/prov#qualifiedEnd>/<http://www.w3.org/ns/prov#atTime> ?end
+    ?run nsprov:qualifiedStart/nsprov:atTime ?start .
+    ?run nsprov:qualifiedEnd/nsprov:atTime ?end
     BIND(?end - ?start AS ?executionTime)
 }
 ```
@@ -53,14 +58,15 @@ Please note that you change the VALUES ?process (or remove the line) when testin
 
 ```sql
 prefix wfprov:<http://purl.org/wf4ever/wfprov#>
+prefix nsprov:<http://www.w3.org/ns/prov#>
 select ?process ?var ?value where {
     VALUES ?process { <urn:uuid:9aa6075f-ddc4-48b6-bf71-7932ee0ccdc9> }
 	?process a wfprov:ProcessRun .
-    ?process <http://www.w3.org/ns/prov#qualifiedUsage> ?input .
-    ?input a <http://www.w3.org/ns/prov#Usage> .
-    ?input <http://www.w3.org/ns/prov#hadRole> ?role .
-    ?input <http://www.w3.org/ns/prov#entity> ?entity .
-    ?entity <http://www.w3.org/ns/prov#value> ?value .
+    ?process nsprov:qualifiedUsage ?input .
+    ?input a nsprov:Usage .
+    ?input nsprov:hadRole ?role .
+    ?input nsprov:entity ?entity .
+    ?entity nsprov:value ?value .
     BIND(REPLACE(STR(?role), ".*/","") AS ?var)
 }
 ```
